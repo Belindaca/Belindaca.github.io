@@ -90,6 +90,7 @@ body.open aside{display:block}
 .slide{flex:0 0 100%;height:100%;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;scroll-snap-stop:always}
 .slide iframe.fig{flex:0 0 auto;height:calc(78vh - 110px);width:min(92%,calc((78vh - 110px)*.6));border:0;border-radius:18px;background:#fff;box-shadow:0 30px 40px -20px rgba(0,0,0,.35)}
 .slide video{max-height:calc(78vh - 150px);max-width:90%;box-shadow:0 30px 40px -20px rgba(0,0,0,.6);display:block}
+.slide.framed img,.slide.framed video{box-shadow:none;max-width:90%}
 .slide img{max-height:calc(78vh - 150px);max-width:66%;box-shadow:0 30px 40px -20px rgba(0,0,0,.6);user-select:none;-webkit-user-drag:none}
 .vis .arr,.vis .cnt{z-index:2}
 .vis .cnt{position:absolute;left:20px;bottom:18px;font-size:10px;letter-spacing:.16em;color:rgba(255,255,255,.85)}
@@ -376,6 +377,35 @@ footer a,footer span{white-space:nowrap}
 
 <script>
 const P_ALL = [
+ {
+  "id": "pince",
+  "n": "PINCE",
+  "cat": "Fintech · Finances",
+  "bg": "#a8d8f0",
+  "url": "https://pince.lovable.app/",
+  "h": "Comprendre ses dépenses. Faire de la place pour ce qui compte.",
+  "d": "En analysant un an de mes relevés bancaires avec l’IA, j’ai compté 375 achats de moins de 10 € : plus de 1 800 € au total, de quoi s’offrir un voyage. PINCE rend ces petites dépenses visibles. On importe un relevé (CSV ou Excel) ou on saisit ses dépenses, on repère les petits achats, les dépenses récurrentes et les habitudes, puis on choisit une envie et un montant par mois pour voir quand elle devient accessible.<br><br><small>Conçu et construit seule, du concept au prototype, avec un développement assisté par IA (React, TypeScript). Chaque chiffre vient d’un calcul testé, jamais de l’IA, et les données restent dans le navigateur. Mon rôle : vision produit, UX, marque et design, prototypage, pitch.</small>",
+  "host": "pince.lovable.app",
+  "cta": {
+   "fr": "Essayer la démo",
+   "en": "Try the live demo"
+  },
+  "thumb": "captures/pince-dashboard.gif",
+  "s": [
+   "captures/pince-dashboard.mp4",
+   "captures/pince-insights.png",
+   "captures/pince-makeroom.png"
+  ],
+  "en": {
+   "cat": "Fintech · Finance",
+   "h": "Understand your spending. Make room for what matters.",
+   "d": "I analyzed a year of my own bank statements with AI: 375 purchases under €10 added up to more than €1,800, worth a trip. PINCE makes these small purchases visible. Import a bank statement (CSV or Excel) or add expenses by hand, spot small purchases, recurring costs and familiar stops, then pick a wish and a monthly amount to see when it comes within reach.<br><br><small>Designed and built solo, from concept to working prototype, with AI-assisted development (React, TypeScript). Every number comes from tested, deterministic code, never from AI, and data stays in the browser. My role: product vision, UX, brand and design, prototyping, pitch.</small>"
+  },
+  "tags": [
+   "fin"
+  ],
+  "framed": true
+ },
  {
   "id": "addecode",
   "n": "Ad Decode",
@@ -666,7 +696,7 @@ const isLight=c=>{const h=c.replace("#","");const[r,g,b]=[0,2,4].map(i=>parseInt
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}}),{threshold:.08});
 
 function renderGrid(first){
-  grid.innerHTML=P.map((p,i)=>`<button class="tile" data-i="${i}"><div class="bg" style="--c:${p.bg}"><div class="fr"><img src="${p.s.find(u=>!isVid(u))}" alt="${p.n}"></div></div><span class="n">${p.n}</span><span class="c">${pc(p,"cat")}</span></button>`).join("");
+  grid.innerHTML=P.map((p,i)=>`<button class="tile" data-i="${i}"><div class="bg" style="--c:${p.bg}"><div class="fr"><img src="${p.thumb||p.s.find(u=>!isVid(u))}" alt="${p.n}"></div></div><span class="n">${p.n}</span><span class="c">${pc(p,"cat")}</span></button>`).join("");
   grid.querySelectorAll(".tile").forEach(el=>{ el.onclick=()=>openProject(+el.dataset.i); });
   applyFilter(first);
 }
@@ -706,7 +736,7 @@ function openProject(i,s=0){
   const light=isLight(p.bg);
   panel.innerHTML=`<div class="qv">
     <div class="vis ${light?"light":""}" style="background:${p.bg}">
-      <div class="track" id="track">${p.fig?`<div class="slide"><iframe class="fig" src="${p.fig}" title="${p.n}" allowfullscreen loading="lazy"></iframe></div>`:p.s.map((src,j)=>`<div class="slide">${isVid(src)?`<video src="${src}" autoplay muted loop playsinline preload="metadata"></video>`:`<img src="${src}" alt="${t("shot")} ${j+1} ${p.n}">`}</div>`).join("")}</div>
+      <div class="track" id="track">${p.fig?`<div class="slide"><iframe class="fig" src="${p.fig}" title="${p.n}" allowfullscreen loading="lazy"></iframe></div>`:p.s.map((src,j)=>`<div class="slide${p.framed?" framed":""}">${isVid(src)?`<video src="${src}" autoplay muted loop playsinline preload="metadata"></video>`:`<img src="${src}" alt="${t("shot")} ${j+1} ${p.n}">`}</div>`).join("")}</div>
       ${p.s.length>1&&!p.fig?`<button class="arr prev" aria-label="${t("prev")}">←</button><button class="arr next" aria-label="${t("nextShot")}">→</button>`:""}
       ${p.fig?"":`<span class="cnt">${pad(shot+1)} / ${pad(p.s.length)}</span>`}
     </div>
@@ -715,7 +745,7 @@ function openProject(i,s=0){
       <h2>${pc(p,"h")}</h2>
       <p>${pc(p,"d")}</p>
       ${p.s.length>1?`<div class="sw">${p.s.map((src,j)=>`<button data-s="${j}" class="${j===shot?"on":""}" aria-label="${t("shot")} ${j+1}"><i></i></button>`).join("")}</div>`:""}
-      <a class="btn" href="${p.url}" target="_blank" rel="noopener">${t("discover")}</a>
+      <a class="btn" href="${p.url}" target="_blank" rel="noopener">${p.cta?p.cta[L]:t("discover")}</a>
       <button class="lk u" id="nextp">${t("next")}</button>
       <div class="meta"><span>${p.n}</span><span>${p.fig?"Figma":p.url.includes("vercel")?"Vercel":p.url.includes("github.io")?"GitHub Pages":"Lovable"}</span></div>
     </div></div>`;
